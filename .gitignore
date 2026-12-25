@@ -1,0 +1,32 @@
+# Secrets
+.env
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime data
+storage/forensix.db
+storage/forensix.db-journal
+storage/evidence/*
+storage/reports/*
+storage/cases/*
+!storage/evidence/.gitkeep
+!storage/reports/.gitkeep
+!storage/cases/.gitkeep
+logs/
+*.log
+.pids/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,130 @@
+# ForensiX AI - configurable detection rules
+# Edit thresholds and keyword rules here; the engine reloads them at runtime.
+version: 1
+thresholds:
+  brute_force_attempts: 5
+  brute_force_window_minutes: 10
+  password_spray_distinct_accounts: 5
+  failed_sudo_attempts: 3
+  rdp_external_sessions: 1
+  timeline_gap_minutes: 60
+rules:
+  - id: FX-LIN-001
+    name: Reverse shell command pattern
+    description: Command line matches a known reverse-shell construction
+    applies_to: [linux_log, text_log, script, json_log, csv_log]
+    severity: critical
+    confidence: high
+    indicator_category: lateral_movement
+    match_any:
+      - "/dev/tcp/"
+      - "nc -e"
+      - "ncat -e"
+      - "bash -i >&"
+      - "python -c 'import socket"
+    explanation: >
+      These constructions open an interactive shell over a network socket. They
+      have no routine administrative use and are a strong indicator of hands-on
+      access.
+  - id: FX-LIN-002
+    name: Download piped into a shell
+    description: Remote content fetched and executed in one command
+    applies_to: [linux_log, text_log, script, json_log]
+    severity: high
+    confidence: high
+    indicator_category: execution
+    match_all_groups:
+      - ["curl", "wget"]
+      - ["| bash", "|bash", "| sh", "|sh"]
+    explanation: >
+      Fetching a script and piping it directly into a shell leaves no file on
+      disk to inspect and is a common installer pattern for implants.
+  - id: FX-LIN-003
+    name: Shell history tampering
+    description: Shell history cleared or redirected to /dev/null
+    applies_to: [linux_log, text_log, script]
+    severity: high
+    confidence: high
+    indicator_category: defense_evasion
+    match_any:
+      - "history -c"
+      - "unset HISTFILE"
+      - "HISTFILE=/dev/null"
+      - "rm -f ~/.bash_history"
+    explanation: >
+      Clearing command history removes the record of what an operator typed and
+      is an anti-forensic action (MITRE T1070.003).
+  - id: FX-WIN-001
+    name: Encoded PowerShell execution
+    description: PowerShell launched with an encoded command
+    applies_to: [windows_eventlog, csv_log, json_log, script, text_log]
+    severity: high
+    confidence: high
+    indicator_category: defense_evasion
+    match_any:
+      - "-EncodedCommand"
+      - "-enc "
+      - "FromBase64String"
+    explanation: >
+      Base64-encoded commands hide the script from casual inspection and from
+      simple command-line filters.
+  - id: FX-WIN-002
+    name: Shadow copy deletion
+    description: Volume shadow copies or backup catalogues deleted
+    applies_to: [windows_eventlog, csv_log, json_log, script, text_log]
+    severity: critical
+    confidence: high
+    indicator_category: defense_evasion
+    match_any:
+      - "vssadmin delete shadows"
+      - "wbadmin delete catalog"
+      - "Win32_ShadowCopy"
+    explanation: >
+      Destroying shadow copies prevents file recovery and is a standard step in
+      ransomware deployment (MITRE T1490).
+  - id: FX-WIN-003
+    name: Defender exclusion added
+    description: A path or process was excluded from Microsoft Defender
+    applies_to: [windows_eventlog, csv_log, json_log, script, text_log]
+    severity: high
+    confidence: high
+    indicator_category: defense_evasion
+    match_any:
+      - "Add-MpPreference"
+      - "ExclusionPath"
+      - "DisableRealtimeMonitoring"
+    explanation: >
+      Adding an exclusion stops Defender inspecting a location, which attackers
+      do before staging tools there (MITRE T1562.001).
+  - id: FX-GEN-001
+    name: Credential dumping tool reference
+    description: Content references a known credential-dumping tool
+    applies_to: [any]
+    severity: critical
+    confidence: medium
+    indicator_category: credential_access
+    match_any:
+      - "mimikatz"
+      - "sekurlsa::"
+      - "lsadump::"
+      - "procdump -ma lsass"
+      - "comsvcs.dll, MiniDump"
+    explanation: >
+      These strings belong to tooling whose purpose is extracting credentials
+      from memory or registry hives (MITRE T1003).
+  - id: FX-GEN-002
+    name: Execution from a world-writable directory
+    description: A binary or script path points at a temporary directory
+    applies_to: [any]
+    severity: medium
+    confidence: medium
+    indicator_category: defense_evasion
+    match_any:
+      - "C:\\Users\\Public\\"
+      - "\\AppData\\Local\\Temp\\"
+      - "/dev/shm/"
+      - "/var/tmp/."
+      - "/tmp/."
+    explanation: >
+      Unprivileged users can write to these locations, so malware often runs
+      from them. Installed software normally resides elsewhere.

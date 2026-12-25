@@ -1,0 +1,20 @@
+{
+  "list_name": "ForensiX AI demonstration indicator list",
+  "synthetic": true,
+  "warning": "SYNTHETIC DEMONSTRATION DATA. These indicators are invented for the bundled practice cases and use RFC 5737 documentation address ranges and reserved example domains. They are NOT real threat intelligence and must not be used for blocking or attribution. Replace this file with a feed from your own intelligence platform before operational use.",
+  "updated": "2026-01-01",
+  "indicators": [
+    {"type": "ipv4", "value": "203.0.113.45", "label": "Simulated SSH brute-force source (case FX-DEMO-01)", "confidence": "high", "source": "forensix-demo"},
+    {"type": "ipv4", "value": "203.0.113.77", "label": "Simulated secondary scanning host (case FX-DEMO-01)", "confidence": "medium", "source": "forensix-demo"},
+    {"type": "ipv4", "value": "198.51.100.22", "label": "Simulated Windows RDP brute-force source (case FX-DEMO-02)", "confidence": "high", "source": "forensix-demo"},
+    {"type": "ipv4", "value": "192.0.2.66", "label": "Simulated staging server (case FX-DEMO-03)", "confidence": "medium", "source": "forensix-demo"},
+    {"type": "domain", "value": "malicious-c2.example", "label": "Simulated command-and-control domain", "confidence": "high", "source": "forensix-demo"},
+    {"type": "domain", "value": "update-service.example", "label": "Simulated payload distribution domain", "confidence": "medium", "source": "forensix-demo"},
+    {"type": "url", "value": "http://malicious-c2.example/payload.sh", "label": "Simulated second-stage payload URL", "confidence": "high", "source": "forensix-demo"},
+    {"type": "sha256", "value": "3f786850e387550fdab836ed7e6dc881de23001b4c7dcec0a2d5c25a3b9c0b56", "label": "Simulated dropper hash", "confidence": "high", "source": "forensix-demo"},
+    {"type": "md5", "value": "d41d8cd98f00b204e9800998ecf8427e", "label": "Empty-file MD5 - present to demonstrate low-value indicators", "confidence": "low", "source": "forensix-demo"},
+    {"type": "process_name", "value": "mimikatz.exe", "label": "Credential-dumping tool filename", "confidence": "high", "source": "forensix-demo"},
+    {"type": "file_path", "value": "/tmp/.update", "label": "Simulated implant path (case FX-DEMO-03)", "confidence": "medium", "source": "forensix-demo"},
+    {"type": "email", "value": "operator@malicious-c2.example", "label": "Simulated operator contact address", "confidence": "low", "source": "forensix-demo"}
+  ]
+}
